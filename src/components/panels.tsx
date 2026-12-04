@@ -1,7 +1,7 @@
 "use client";
 
 import StickerArt from "@/components/StickerArt";
-import { THEME_LINES, type Card, type Sticker } from "@/lib/card";
+import { SIZES, THEME_LINES, centerOf, type Size, type Card, type Sticker } from "@/lib/card";
 import { MOTIF_IDS, MOTIFS, PACKS, type MotifId, type PackId } from "@/lib/motifs";
 import { FONTS, PRESETS } from "@/lib/themes";
 
@@ -140,11 +140,12 @@ type DetailsProps = {
   onShowThemes: (on: boolean) => void;
   onThemesHeading: (v: string) => void;
   onTheme: (i: number, v: string) => void;
+  onSize: (s: Size) => void;
   onFree: (on: boolean) => void;
   onReset: () => void;
 };
 
-export function DetailsPanel({ card, onTitle, onShowThemes, onThemesHeading, onTheme, onFree, onReset }: DetailsProps) {
+export function DetailsPanel({ card, onTitle, onShowThemes, onThemesHeading, onTheme, onSize, onFree, onReset }: DetailsProps) {
   return (
     <div>
       <Label>Title</Label>
@@ -165,11 +166,21 @@ export function DetailsPanel({ card, onTitle, onShowThemes, onThemesHeading, onT
         </>
       )}
 
+      <Label>Grid size</Label>
+      <div role="group" aria-label="Grid size" className="flex gap-2">
+        {SIZES.map((n) => (
+          <button key={n} type="button" aria-pressed={card.size === n} className={chip(card.size === n) + " flex-1 text-center"} onClick={() => onSize(n)}>
+            {n}×{n}
+          </button>
+        ))}
+      </div>
+
       <Label>Card</Label>
-      <label className="flex cursor-pointer items-center gap-2 text-sm font-bold">
-        <input type="checkbox" checked={card.freeSpace} onChange={(e) => onFree(e.target.checked)} className="size-4 accent-pine" />
+      <label className={`flex items-center gap-2 text-sm font-bold ${centerOf(card.size) < 0 ? "opacity-50" : "cursor-pointer"}`}>
+        <input type="checkbox" checked={card.freeSpace && centerOf(card.size) >= 0} disabled={centerOf(card.size) < 0} onChange={(e) => onFree(e.target.checked)} className="size-4 accent-pine" />
         Free centre square
       </label>
+      {centerOf(card.size) < 0 && <p className="mt-1 text-xs text-foreground/60">4×4 has no single centre square.</p>}
       <button type="button" onClick={onReset} className={chip(false) + " mt-4 text-cranberry"}>
         Start over
       </button>

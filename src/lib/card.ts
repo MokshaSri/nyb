@@ -1,9 +1,12 @@
 import { MOTIF_IDS, type MotifId, type PackId } from "@/lib/motifs";
 import { FONTS, HEX, PRESETS, getPreset, type Palette } from "@/lib/themes";
 
-export const GRID = 5;
-export const CELL_COUNT = GRID * GRID;
-export const CENTER = Math.floor(CELL_COUNT / 2);
+export const MAX_GRID = 5;
+export const CELL_COUNT = MAX_GRID * MAX_GRID; // cells are always stored for the biggest grid so switching sizes loses nothing
+export const SIZES = [4, 5] as const;
+export type Size = (typeof SIZES)[number];
+/** Index of the free centre square, or -1 when the grid has no single centre (4x4). */
+export const centerOf = (size: number) => (size % 2 === 1 ? Math.floor((size * size) / 2) : -1);
 export const MAX_CELL_CHARS = 60;
 export const THEME_LINES = 3;
 export const CARD_W = 1000; // design width in px; the card is scaled to fit the screen
@@ -27,6 +30,7 @@ export type Design = { presetId: string; fontId: string; palette: Palette };
 export type Card = {
   v: 2;
   title: string;
+  size: Size;
   freeSpace: boolean;
   freeSpaceText: string;
   cells: Cell[]; // always CELL_COUNT long
@@ -42,6 +46,7 @@ export function createCard(): Card {
   return {
     v: 2,
     title: "My 2027 Bingo",
+    size: 5,
     freeSpace: false,
     freeSpaceText: "FREE",
     cells: Array.from({ length: CELL_COUNT }, () => ({ text: "" })),
@@ -95,6 +100,7 @@ export function parseCard(raw: string | null): Card | null {
     return {
       v: 2,
       title: str(d.title, base.title, 40),
+      size: d.size === 4 ? 4 : 5,
       freeSpace: d.freeSpace === true,
       freeSpaceText: str(d.freeSpaceText, base.freeSpaceText, 12),
       cells,

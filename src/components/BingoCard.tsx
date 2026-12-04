@@ -2,7 +2,7 @@
 
 import type { PointerEvent, RefObject } from "react";
 import StickerArt from "@/components/StickerArt";
-import { CARD_W, CENTER, GRID, MAX_CELL_CHARS, THEME_LINES, type Card, type Sticker } from "@/lib/card";
+import { CARD_W, MAX_CELL_CHARS, centerOf, THEME_LINES, type Card, type Sticker } from "@/lib/card";
 import { getFont } from "@/lib/themes";
 
 /** Blend two #rrggbb colours; t = share of b. */
@@ -17,12 +17,13 @@ function cardBackground(bg: string, tint: string) {
 }
 
 /** Font size in card px: shrinks with text length and long words. */
-function cellFontPx(text: string, scale: number) {
+function cellFontPx(text: string, scale: number, size: number) {
   const longest = Math.max(0, ...text.split(/\s+/).map((w) => w.length));
   let px = text.length <= 8 ? 46 : text.length <= 16 ? 38 : text.length <= 28 ? 31 : text.length <= 44 ? 26 : 22;
   if (longest > 11) px = Math.min(px, 22);
   else if (longest > 8) px = Math.min(px, 28);
-  return Math.round(px * scale);
+  // bigger squares on smaller grids, so text can grow
+  return Math.round(px * scale * (size === 4 ? 1.2 : 1));
 }
 
 function titlePx(len: number, scale: number) {
@@ -102,9 +103,9 @@ export default function BingoCard({ rootRef, ...p }: Props) {
         onChange={(e) => p.onTitle(e.target.value)}
       />
 
-      <div className="grid" style={{ gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))`, gap: 12 }}>
-        {card.cells.map((cell, i) => {
-          const isFree = card.freeSpace && i === CENTER;
+      <div className="grid" style={{ gridTemplateColumns: `repeat(${card.size}, minmax(0, 1fr))`, gap: 12 }}>
+        {card.cells.slice(0, card.size * card.size).map((cell, i) => {
+          const isFree = card.freeSpace && i === centerOf(card.size);
           const text = isFree ? card.freeSpaceText : cell.text;
           const placeholder = isFree ? "" : "type here";
           const color = isFree ? palette.ink : palette.accents[i % 4];
@@ -124,7 +125,7 @@ export default function BingoCard({ rootRef, ...p }: Props) {
                 className="grid w-full text-center [&>*]:[grid-area:1/1]"
                 style={{
                   color,
-                  fontSize: cellFontPx(text || placeholder, font.scale),
+                  fontSize: cellFontPx(text || placeholder, font.scale, card.size),
                   lineHeight: 1.1,
                   fontStyle: font.italicCells && !isFree ? "italic" : "normal",
                   fontWeight: isFree ? 700 : 400,
@@ -146,7 +147,7 @@ export default function BingoCard({ rootRef, ...p }: Props) {
                     // Enter jumps to the next square; Shift+Enter inserts a newline
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
-                      focusCell((i + 1) % (GRID * GRID));
+                      focusCell((i + 1) % (card.size * card.size));
                     }
                   }}
                 />

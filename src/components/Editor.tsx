@@ -228,6 +228,7 @@ export default function Editor() {
               onShowThemes={(showThemes) => patch({ showThemes })}
               onThemesHeading={(themesHeading) => patch({ themesHeading })}
               onTheme={(i, v) => setCard((c) => ({ ...c, themes: c.themes.map((t, j) => (j === i ? v : t)) }))}
+              onSize={(size) => patch({ size })}
               onFree={(freeSpace) => patch({ freeSpace })}
               onReset={() => {
                 if (window.confirm("Clear the whole card and start over?")) {
