@@ -24,7 +24,6 @@ export default function Editor() {
   const [tab, setTab] = useState<Tab>("design");
   const [pack, setPack] = useState<PackId>("doodle");
   const [selected, setSelected] = useState<string | null>(null);
-  const [activeCell, setActiveCell] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cardH, setCardH] = useState(1400);
@@ -176,7 +175,6 @@ export default function Editor() {
                 onMoveSticker={(id, x, y) => patchSticker(id, { x, y })}
                 onTitle={(title) => patch({ title })}
                 onCell={(i, text) => setCard((c) => ({ ...c, cells: c.cells.map((cell, j) => (j === i ? { ...cell, text } : cell)) }))}
-                onCellFocus={setActiveCell}
                 onFreeText={(freeSpaceText) => patch({ freeSpaceText })}
                 onThemesHeading={(themesHeading) => patch({ themesHeading })}
                 onTheme={(i, v) => setCard((c) => ({ ...c, themes: c.themes.map((t, j) => (j === i ? v : t)) }))}
@@ -207,12 +205,8 @@ export default function Editor() {
           {tab === "design" && (
             <DesignPanel
               card={card}
-              activeCell={activeCell}
               onPreset={applyPreset}
               onFont={(fontId) => design({ fontId })}
-              onColor={(key, v) => design({ palette: { ...card.design.palette, [key]: v } })}
-              onAccent={(i, v) => design({ palette: { ...card.design.palette, accents: card.design.palette.accents.map((a, j) => (j === i ? v : a)) as Palette["accents"] } })}
-              onCellInk={(i, ink) => setCard((c) => ({ ...c, cells: c.cells.map((cell, j) => (j === i ? { text: cell.text, ...(ink === undefined ? {} : { ink }) } : cell)) }))}
             />
           )}
           {tab === "stickers" && (
@@ -231,6 +225,7 @@ export default function Editor() {
             <DetailsPanel
               card={card}
               onTitle={(title) => patch({ title })}
+              onShowThemes={(showThemes) => patch({ showThemes })}
               onThemesHeading={(themesHeading) => patch({ themesHeading })}
               onTheme={(i, v) => setCard((c) => ({ ...c, themes: c.themes.map((t, j) => (j === i ? v : t)) }))}
               onFree={(freeSpace) => patch({ freeSpace })}

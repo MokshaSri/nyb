@@ -5,6 +5,17 @@ import StickerArt from "@/components/StickerArt";
 import { CARD_W, CENTER, GRID, MAX_CELL_CHARS, THEME_LINES, type Card, type Sticker } from "@/lib/card";
 import { getFont } from "@/lib/themes";
 
+/** Blend two #rrggbb colours; t = share of b. */
+function mix(a: string, b: string, t: number) {
+  const ch = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  return "#" + [0, 1, 2].map((i) => Math.round(ch(a, i) * (1 - t) + ch(b, i) * t).toString(16).padStart(2, "0")).join("");
+}
+
+/** Corner-to-corner diagonal wash: lighter top-left, richer in the theme colour bottom-right. */
+function cardBackground(bg: string, tint: string) {
+  return `linear-gradient(135deg, ${mix(bg, "#ffffff", 0.55)} 0%, ${bg} 40%, ${mix(bg, tint, 0.3)} 100%)`;
+}
+
 /** Font size in card px: shrinks with text length and long words. */
 function cellFontPx(text: string, scale: number) {
   const longest = Math.max(0, ...text.split(/\s+/).map((w) => w.length));
@@ -28,7 +39,6 @@ type Props = {
   onMoveSticker: (id: string, x: number, y: number) => void;
   onTitle: (v: string) => void;
   onCell: (i: number, text: string) => void;
-  onCellFocus: (i: number) => void;
   onFreeText: (v: string) => void;
   onThemesHeading: (v: string) => void;
   onTheme: (i: number, v: string) => void;
@@ -40,7 +50,7 @@ export default function BingoCard({ rootRef, ...p }: Props) {
   const font = getFont(card.design.fontId);
 
   const hasThemes = card.themes.some((t) => t.trim());
-  const showThemes = !exporting || hasThemes;
+  const showThemes = card.showThemes && (!exporting || hasThemes);
 
   function focusCell(i: number) {
     document.getElementById(`cell-${i}`)?.focus();
@@ -75,16 +85,17 @@ export default function BingoCard({ rootRef, ...p }: Props) {
       style={{
         width: CARD_W,
         padding: 48,
-        background: palette.bg,
+        background: cardBackground(palette.bg, palette.title),
         color: palette.ink,
         fontFamily: `var(${font.cssVar}), serif`,
+        fontStretch: font.stretch ? `${font.stretch}%` : undefined,
         ["--focus" as string]: palette.title,
       }}
     >
       <input
         aria-label="Card title"
         className="card-input w-full bg-transparent text-center outline-none focus-visible:underline focus-visible:decoration-4 focus-visible:underline-offset-8"
-        style={{ color: palette.title, fontSize: titlePx(card.title.length, font.scale), lineHeight: 1.15, marginBottom: 28 }}
+        style={{ color: palette.title, fontSize: titlePx(card.title.length, font.scale), lineHeight: 1.15, marginBottom: 28, letterSpacing: font.titleTracking ? `${font.titleTracking}em` : undefined }}
         value={card.title}
         maxLength={40}
         placeholder="Your title"
@@ -96,7 +107,7 @@ export default function BingoCard({ rootRef, ...p }: Props) {
           const isFree = card.freeSpace && i === CENTER;
           const text = isFree ? card.freeSpaceText : cell.text;
           const placeholder = isFree ? "" : "type here";
-          const color = isFree ? palette.ink : palette.accents[cell.ink ?? i % 4];
+          const color = isFree ? palette.ink : palette.accents[i % 4];
           return (
             <div
               key={i}
@@ -130,7 +141,6 @@ export default function BingoCard({ rootRef, ...p }: Props) {
                   value={text}
                   maxLength={isFree ? 12 : MAX_CELL_CHARS}
                   placeholder={placeholder}
-                  onFocus={() => p.onCellFocus(i)}
                   onChange={(e) => (isFree ? p.onFreeText(e.target.value) : p.onCell(i, e.target.value))}
                   onKeyDown={(e) => {
                     // Enter jumps to the next square; Shift+Enter inserts a newline

@@ -26,3 +26,12 @@ test("undo reverts an edit", async ({ page }) => {
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByLabel("Card title")).toHaveValue("My 2027 Bingo");
 });
+
+test("main themes toggle hides the section and caps at three lines", async ({ page }) => {
+  await page.goto("/build");
+  await page.getByRole("tab", { name: "Details" }).click();
+  await expect(page.getByPlaceholder(/^Theme \d$/)).toHaveCount(3);
+  await page.getByLabel(/Show main themes/).uncheck();
+  await expect(page.getByPlaceholder(/^Theme \d$/)).toHaveCount(0);
+  await expect(page.getByLabel("Themes heading")).toHaveCount(0);
+});
