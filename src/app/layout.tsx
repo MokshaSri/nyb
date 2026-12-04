@@ -1,13 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Caveat,
-  DM_Sans,
-  Fredoka,
-  Gloria_Hallelujah,
-  Instrument_Serif,
-  Patrick_Hand,
-  Playfair_Display,
-} from "next/font/google";
+import { DM_Sans, DM_Serif_Display, Instrument_Serif, Lora, Noto_Serif_Ethiopic, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
 const instrumentSerif = Instrument_Serif({
@@ -23,10 +15,9 @@ const dmSans = DM_Sans({
 });
 
 const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], style: ["normal", "italic"] });
-const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
-const patrick = Patrick_Hand({ variable: "--font-patrick", subsets: ["latin"], weight: "400" });
-const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"] });
-const gloria = Gloria_Hallelujah({ variable: "--font-gloria", subsets: ["latin"], weight: "400" });
+const notoEthiopic = Noto_Serif_Ethiopic({ variable: "--font-noto-ethiopic", subsets: ["latin"], weight: "variable", axes: ["wdth"] });
+const lora = Lora({ variable: "--font-lora", subsets: ["latin"], style: ["normal", "italic"] });
+const dmSerif = DM_Serif_Display({ variable: "--font-dm-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
@@ -38,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${dmSans.variable} ${playfair.variable} ${caveat.variable} ${patrick.variable} ${fredoka.variable} ${gloria.variable} h-full antialiased`}
+      className={`${instrumentSerif.variable} ${dmSans.variable} ${playfair.variable} ${notoEthiopic.variable} ${lora.variable} ${dmSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

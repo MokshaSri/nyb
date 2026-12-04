@@ -5,11 +5,11 @@ export const GRID = 5;
 export const CELL_COUNT = GRID * GRID;
 export const CENTER = Math.floor(CELL_COUNT / 2);
 export const MAX_CELL_CHARS = 60;
-export const THEME_LINES = 4;
+export const THEME_LINES = 3;
 export const CARD_W = 1000; // design width in px; the card is scaled to fit the screen
 export const STORAGE_KEY = "nyb:card";
 
-export type Cell = { text: string; ink?: number }; // ink = accent index, undefined = auto
+export type Cell = { text: string };
 
 export type Sticker = {
   id: string;
@@ -30,6 +30,7 @@ export type Card = {
   freeSpace: boolean;
   freeSpaceText: string;
   cells: Cell[]; // always CELL_COUNT long
+  showThemes: boolean;
   themesHeading: string;
   themes: string[]; // always THEME_LINES long
   design: Design;
@@ -44,6 +45,7 @@ export function createCard(): Card {
     freeSpace: false,
     freeSpaceText: "FREE",
     cells: Array.from({ length: CELL_COUNT }, () => ({ text: "" })),
+    showThemes: true,
     themesHeading: "Main Themes 2027",
     themes: Array.from({ length: THEME_LINES }, () => ""),
     design: { presetId: preset.id, fontId: preset.fontId, palette: { ...preset.palette, accents: [...preset.palette.accents] as Palette["accents"] } },
@@ -71,8 +73,7 @@ export function parseCard(raw: string | null): Card | null {
 
     const cells = base.cells.map((_, i) => {
       const c = (d.cells as Array<Record<string, unknown>>)[i] ?? {};
-      const ink = typeof c.ink === "number" && c.ink >= 0 && c.ink < 4 ? Math.floor(c.ink) : undefined;
-      return { text: str(c.text, "", MAX_CELL_CHARS), ...(ink !== undefined ? { ink } : {}) };
+      return { text: str(c.text, "", MAX_CELL_CHARS) };
     });
 
     const themes = Array.isArray(d.themes) ? d.themes : [];
@@ -97,6 +98,7 @@ export function parseCard(raw: string | null): Card | null {
       freeSpace: d.freeSpace === true,
       freeSpaceText: str(d.freeSpaceText, base.freeSpaceText, 12),
       cells,
+      showThemes: d.showThemes !== false,
       themesHeading: str(d.themesHeading, base.themesHeading, 40),
       themes: base.themes.map((_, i) => str(themes[i], "", 70)),
       design: {
