@@ -35,3 +35,15 @@ test("main themes toggle hides the section and caps at three lines", async ({ pa
   await expect(page.getByPlaceholder(/^Theme \d$/)).toHaveCount(0);
   await expect(page.getByLabel("Themes heading")).toHaveCount(0);
 });
+
+test("grid size switches between 4x4 and 5x5, defaulting to 5x5", async ({ page }) => {
+  await page.goto("/build");
+  await page.getByRole("tab", { name: "Details" }).click();
+  const squares = page.getByLabel(/^Square \d+$/);
+  await expect(squares).toHaveCount(25);
+  await page.getByRole("button", { name: "4×4" }).click();
+  await expect(squares).toHaveCount(16);
+  await expect(page.getByLabel("Free centre square")).toBeDisabled();
+  await page.getByRole("button", { name: "5×5" }).click();
+  await expect(squares).toHaveCount(25);
+});
