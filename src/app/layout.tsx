@@ -20,7 +20,13 @@ const lora = Lora({ variable: "--font-lora", subsets: ["latin"], style: ["normal
 const dmSerif = DM_Serif_Display({ variable: "--font-dm-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
+  metadataBase: new URL(
+    process.env.GITHUB_PAGES === "true"
+      ? "https://mokshasri.github.io/nyb/"
+      : process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : "http://localhost:3000",
+  ),
   title: "New Years Bingo 🥂",
   description: "Design your 2027 new year bingo card, then download it.",
 };
